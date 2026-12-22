@@ -73,3 +73,10 @@ def test_lineage_defaults_to_three_levels(tools):
     dispatch(tools, "get_downstream_lineage", {"node_unique_id": "m"})
     tools.dbt.get_upstream_models.assert_called_once_with("m", 3)
     tools.dbt.get_downstream_models.assert_called_once_with("m", 3)
+
+
+def test_bigquery_lookups_default_to_24_hours(tools):
+    dispatch(tools, "get_bq_recent_failures", {})
+    dispatch(tools, "get_bq_jobs_for_dag", {"dag_id": "d"})
+    tools.bq.get_recent_job_failures.assert_called_once_with(24)
+    tools.bq.get_recent_jobs_for_dag.assert_called_once_with("d", 24)
