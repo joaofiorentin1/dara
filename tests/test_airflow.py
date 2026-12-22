@@ -90,3 +90,11 @@ def test_task_instances_are_unwrapped(airflow):
 def test_task_log_uses_the_requested_try(airflow):
     client, _ = airflow({f"/dags/sales/dagRuns/{RUN}/taskInstances/load/logs/3": "boom"})
     assert client.get_task_log("sales", RUN, "load", try_number=3) == "boom"
+
+
+def test_failed_tasks_exclude_other_states(airflow):
+    states = ["success", "failed", "skipped", "upstream_failed"]
+    tasks = [{"task_id": s, "state": s} for s in states]
+    client, _ = airflow({"/taskInstances": {"task_instances": tasks}})
+    failed = client.get_failed_tasks("sales", RUN)
+    assert [t["task_id"] for t in failed] == ["failed", "upstream_failed"]
