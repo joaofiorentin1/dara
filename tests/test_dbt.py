@@ -85,3 +85,7 @@ def test_upstream_starts_at_the_node(dbt):
 
 def test_upstream_reaches_sources(dbt):
     assert SOURCE in ids(dbt.get_upstream_models(FCT))
+
+
+def test_upstream_depth_one_is_only_the_node(dbt):
+    assert ids(dbt.get_upstream_models(FCT, depth=1)) == [FCT]
