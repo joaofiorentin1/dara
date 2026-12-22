@@ -61,3 +61,9 @@ def test_table_history_filters_by_table_and_days(bq):
     sql = bq._get_client().queries[0]
     assert "INTERVAL 3 DAY" in sql
     assert "t.dataset_id = 'sales' AND t.table_id = 'orders'" in sql
+
+
+def test_freshness_returns_first_row(bq):
+    bq._get_client().rows = [{"last_partition": "2026-01-01", "row_count": 7}]
+    assert bq.check_table_freshness("sales", "orders")["row_count"] == 7
+    assert "`my-project.sales.orders`" in bq._get_client().queries[0]
