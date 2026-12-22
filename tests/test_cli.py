@@ -28,3 +28,8 @@ def test_investigate_forwards_options(monkeypatch):
 
 def test_investigate_requires_a_dag_id():
     assert runner.invoke(cli.app, ["investigate"]).exit_code == 2
+
+
+def test_check_lists_all_connections(healthy):
+    output = runner.invoke(cli.app, ["check"]).output
+    assert [name in output for name in ("✓ Airflow", "✓ BigQuery", "✓ dbt manifest")] == [True] * 3
