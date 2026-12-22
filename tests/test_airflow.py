@@ -124,3 +124,9 @@ def test_summary_with_run_id_skips_run_lookup(airflow):
 def test_summary_reports_dag_without_runs(airflow):
     client, _ = airflow({"/dagRuns": {"dag_runs": []}})
     assert client.get_dag_run_summary("sales") == {"error": "No runs found for DAG sales"}
+
+
+def test_task_log_http_error_is_raised(airflow):
+    client, _ = airflow({})
+    with pytest.raises(httpx.HTTPStatusError):
+        client.get_task_log("sales", RUN, "load")
