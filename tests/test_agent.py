@@ -1,0 +1,50 @@
+import json
+from types import SimpleNamespace
+from unittest.mock import Mock
+
+import pytest
+
+from dara import agent
+
+
+def text(value):
+    return SimpleNamespace(type="text", text=value)
+
+
+def tool_use(name, tool_input, use_id="t1"):
+    return SimpleNamespace(type="tool_use", name=name, input=tool_input, id=use_id)
+
+
+def reply(*blocks, stop_reason="end_turn"):
+    return SimpleNamespace(content=list(blocks), stop_reason=stop_reason)
+
+
+@pytest.fixture
+def tools(monkeypatch):
+    fakes = SimpleNamespace(airflow=Mock(), bq=Mock(), dbt=Mock())
+    monkeypatch.setattr(agent, "AirflowClient", lambda settings: fakes.airflow)
+    monkeypatch.setattr(agent, "BigQueryClient", lambda settings: fakes.bq)
+    monkeypatch.setattr(agent, "DbtManifest", lambda settings: fakes.dbt)
+    return fakes
+
+
+@pytest.fixture
+def claude(monkeypatch, tools):
+    """Scripted model: returns queued replies and keeps the messages of each request."""
+    model = SimpleNamespace(replies=[], requests=[])
+
+    def create(**kwargs):
+        model.requests.append(list(kwargs["messages"]))
+        return model.replies.pop(0)
+
+    client = SimpleNamespace(messages=SimpleNamespace(create=create))
+    monkeypatch.setattr(agent.anthropic, "Anthropic", lambda api_key: client)
+    return model
+
+
+def dispatch(tools, name, tool_input):
+    return agent._dispatch_tool(name, tool_input, tools.airflow, tools.bq, tools.dbt)
+
+
+def test_unknown_tool_returns_error(tools):
+    assert dispatch(tools, "nope", {}) == {"error": "Unknown tool: nope"}
