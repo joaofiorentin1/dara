@@ -66,3 +66,10 @@ def test_task_without_dbt_model_returns_error(tools):
     tools.dbt.get_model_for_task.return_value = None
     result = dispatch(tools, "get_dbt_model_for_task", {"task_id": "send_email"})
     assert result == {"error": "No dbt model found for task 'send_email'"}
+
+
+def test_lineage_defaults_to_three_levels(tools):
+    dispatch(tools, "get_upstream_lineage", {"node_unique_id": "m"})
+    dispatch(tools, "get_downstream_lineage", {"node_unique_id": "m"})
+    tools.dbt.get_upstream_models.assert_called_once_with("m", 3)
+    tools.dbt.get_downstream_models.assert_called_once_with("m", 3)
