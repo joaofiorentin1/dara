@@ -1,0 +1,41 @@
+import json
+
+import pytest
+
+from dara.tools.dbt import DbtManifest
+
+SOURCE = "source.shop.raw.orders"
+STG = "model.shop.stg_orders"
+FCT = "model.shop.fct_orders"
+TEST = "test.shop.not_null_fct_orders_id.abc123"
+
+MANIFEST = {
+    "nodes": {
+        STG: {"unique_id": STG, "name": "stg_orders", "resource_type": "model"},
+        FCT: {"unique_id": FCT, "name": "fct_orders", "resource_type": "model"},
+        TEST: {"unique_id": TEST, "name": "not_null_fct_orders_id", "resource_type": "test"},
+    },
+    "sources": {SOURCE: {"unique_id": SOURCE, "name": "orders", "resource_type": "source"}},
+    "parent_map": {TEST: [FCT], FCT: [STG], STG: [SOURCE]},
+    "child_map": {SOURCE: [STG], STG: [FCT], FCT: [TEST]},
+}
+
+
+@pytest.fixture
+def manifest_file(settings):
+    settings.dbt_manifest_path.write_text(json.dumps(MANIFEST))
+    return settings.dbt_manifest_path
+
+
+@pytest.fixture
+def dbt(settings, manifest_file):
+    return DbtManifest(settings)
+
+
+def ids(nodes):
+    return [n["unique_id"] for n in nodes]
+
+
+def test_missing_manifest_raises(settings):
+    with pytest.raises(FileNotFoundError, match="dbt manifest not found"):
+        DbtManifest(settings).health()
