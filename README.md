@@ -1,30 +1,30 @@
 # dara — Data Anomaly Root-cause Agent
 
-> Stop reading walls of Kubernetes logs. Let the agent investigate for you.
+> Pare de ler paredes de logs do Kubernetes. Deixe o agente investigar por você.
 
-**dara** is an autonomous AI agent that investigates data pipeline failures across **Apache Airflow**, **dbt**, and **BigQuery** — and delivers a root-cause analysis report in seconds.
+**dara** é um agente de IA autônomo que investiga falhas em pipelines de dados no **Apache Airflow**, **dbt** e **BigQuery** — e entrega um relatório de análise de causa raiz em segundos.
 
 ---
 
-## The problem
+## O problema
 
-You get 8 emails like this at 3am:
+Você recebe 8 e-mails como este às 3 da manhã:
 
 ```
 ❌ DAG dag_motorista_tech_tests_dbt falhou na task test_company_driver_block
 Try: 3/2
 Log: Pod dbt-motorista-tech-... returned a failure.
 remote_pod: {'api_version': 'v1', 'kind': 'Pod', 'metadata': {'annotations': ...
-[200 lines of Kubernetes metadata]
+[200 linhas de metadados do Kubernetes]
 ```
 
-To find the actual root cause, you open Airflow, read task logs, check dbt test output, query BigQuery job history, trace lineage — all manually.
+Para achar a causa raiz de verdade, você abre o Airflow, lê os logs das tasks, confere a saída dos testes do dbt, consulta o histórico de jobs do BigQuery, rastreia a linhagem — tudo manualmente.
 
-**dara does all of that for you.**
+**O dara faz tudo isso por você.**
 
 ---
 
-## What you get instead
+## O que você recebe no lugar
 
 ```
 🔴 INVESTIGAÇÃO CONCLUÍDA — dag_motorista_tech_tests_dbt
@@ -49,7 +49,7 @@ AÇÃO SUGERIDA
 
 ---
 
-## How it works
+## Como funciona
 
 ```
 Airflow on_failure_callback
@@ -58,7 +58,7 @@ Airflow on_failure_callback
     dara investigate
          │
     ┌────┴─────────────────────────┐
-    │    Claude (tool use loop)     │
+    │    Claude (loop de tool use)  │
     │  ┌──────────────────────────┐ │
     │  │ get_dag_run_summary      │─┼──► Airflow REST API
     │  │ get_task_log             │─┼──► Airflow REST API
@@ -70,20 +70,20 @@ Airflow on_failure_callback
     └────────────────┬──────────────┘
                      │
                      ▼
-              RCA Report (terminal / markdown / webhook)
+              Relatório de RCA (terminal / markdown / webhook)
 ```
 
-dara runs a **ReAct loop** using Claude's native tool use: it collects evidence from all three systems, forms hypotheses, and iterates until it reaches a conclusion.
+O dara executa um **loop ReAct** com o tool use nativo do Claude: coleta evidências dos três sistemas, formula hipóteses e itera até chegar a uma conclusão.
 
 ---
 
-## Installation
+## Instalação
 
 ```bash
 pip install dara-agent
 ```
 
-Or with `uv`:
+Ou com `uv`:
 
 ```bash
 uv tool install dara-agent
@@ -91,22 +91,22 @@ uv tool install dara-agent
 
 ---
 
-## Quick start
+## Início rápido
 
-### 1. Configure
+### 1. Configurar
 
 ```bash
 cp .env.example .env
-# Fill in ANTHROPIC_API_KEY, AIRFLOW_BASE_URL, BIGQUERY_PROJECT, DBT_MANIFEST_PATH
+# Preencha ANTHROPIC_API_KEY, AIRFLOW_BASE_URL, BIGQUERY_PROJECT, DBT_MANIFEST_PATH
 ```
 
-### 2. Check connectivity
+### 2. Verificar a conectividade
 
 ```bash
 dara check
 ```
 
-### 3. Investigate a failure
+### 3. Investigar uma falha
 
 ```bash
 dara investigate dag_motorista_tech_tests_dbt
@@ -114,15 +114,15 @@ dara investigate dag_motorista_tech_tests_dbt --task test_company_driver_block
 dara investigate dag_xyz --context "números 30% abaixo do esperado"
 ```
 
-### 4. Auto-trigger via webhook
+### 4. Disparo automático via webhook
 
-Start the webhook server:
+Suba o servidor de webhook:
 
 ```bash
 dara serve --port 9000
 ```
 
-Configure `on_failure_callback` in your Airflow DAG:
+Configure o `on_failure_callback` na sua DAG do Airflow:
 
 ```python
 import requests
@@ -143,9 +143,9 @@ default_args = {
 
 ## Stack
 
-| Layer | Technology |
+| Camada | Tecnologia |
 |---|---|
-| Agent brain | Claude Sonnet (Anthropic API) |
+| Cérebro do agente | Claude Sonnet (Anthropic API) |
 | Airflow | REST API v1 (Airflow 2.x / 3.x) |
 | dbt | manifest.json + run_results.json |
 | BigQuery | INFORMATION_SCHEMA + google-cloud-bigquery |
@@ -156,18 +156,18 @@ default_args = {
 
 ## Roadmap
 
-- [ ] Slack/email notification with report
-- [ ] Multi-DAG correlation (find related failures)
-- [ ] dbt Cloud API support
-- [ ] Kubernetes pod log fetcher (GKE)
-- [ ] GitHub issue auto-creation on unknown failures
-- [ ] Web UI dashboard
+- [ ] Notificação por Slack/e-mail com o relatório
+- [ ] Correlação entre várias DAGs (encontrar falhas relacionadas)
+- [ ] Suporte à API do dbt Cloud
+- [ ] Coletor de logs de pods do Kubernetes (GKE)
+- [ ] Criação automática de issue no GitHub para falhas desconhecidas
+- [ ] Dashboard web
 
 ---
 
-## Contributing
+## Contribuindo
 
-PRs welcome. Open an issue first for large changes.
+PRs são bem-vindos. Para mudanças grandes, abra uma issue antes.
 
 ```bash
 git clone https://github.com/fiorentinjoao/dara
@@ -177,6 +177,6 @@ uv sync --extra dev
 
 ---
 
-## License
+## Licença
 
 MIT
