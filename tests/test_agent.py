@@ -150,3 +150,12 @@ def test_request_carries_prompt_tools_and_model(claude):
     assert sent["system"] == agent.SYSTEM_PROMPT
     assert sent["tools"] == agent.TOOLS
     assert sent["model"] == agent.settings.anthropic_model
+
+
+def test_assistant_turn_precedes_tool_results(claude, tools):
+    tools.bq.get_recent_job_failures.return_value = []
+    call = tool_use("get_bq_recent_failures", {})
+    claude.replies = [reply(call, stop_reason="tool_use"), reply(text("done"))]
+    agent.run_investigation("sales", output_format="markdown")
+    assert [m["role"] for m in claude.requests[1]] == ["user", "assistant", "user"]
+    assert claude.requests[1][1]["content"] == [call]
