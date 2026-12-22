@@ -105,3 +105,12 @@ def test_tool_results_are_sent_back(claude, tools):
     result = claude.requests[1][-1]["content"][0]
     assert result["tool_use_id"] == "abc"
     assert json.loads(result["content"]) == {"row_count": 0}
+
+
+def test_tool_errors_are_reported_to_the_model(claude, tools):
+    tools.bq.check_table_freshness.side_effect = RuntimeError("no access")
+    call = tool_use("check_table_freshness", {"dataset": "d", "table": "t"})
+    claude.replies = [reply(call, stop_reason="tool_use"), reply(text("done"))]
+    assert agent.run_investigation("sales", output_format="markdown") == "done"
+    result = claude.requests[1][-1]["content"][0]
+    assert json.loads(result["content"]) == {"error": "no access"}
