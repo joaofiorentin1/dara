@@ -36,12 +36,17 @@ Always be concise and direct. Format your final report as Markdown with sections
 TOOLS = [
     {
         "name": "get_dag_run_summary",
-        "description": "Get the summary of a DAG run including state, failed tasks, and execution time.",
+        "description": (
+            "Get the summary of a DAG run including state, failed tasks, and execution time."
+        ),
         "input_schema": {
             "type": "object",
             "properties": {
                 "dag_id": {"type": "string"},
-                "run_id": {"type": "string", "description": "Optional. Uses latest run if omitted."},
+                "run_id": {
+                    "type": "string",
+                    "description": "Optional. Uses latest run if omitted.",
+                },
             },
             "required": ["dag_id"],
         },
@@ -85,7 +90,9 @@ TOOLS = [
     },
     {
         "name": "get_downstream_lineage",
-        "description": "Get downstream dbt models and tables affected by a given model (by unique_id).",
+        "description": (
+            "Get downstream dbt models and tables affected by a given model (by unique_id)."
+        ),
         "input_schema": {
             "type": "object",
             "properties": {
