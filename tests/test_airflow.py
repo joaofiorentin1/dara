@@ -98,3 +98,15 @@ def test_failed_tasks_exclude_other_states(airflow):
     client, _ = airflow({"/taskInstances": {"task_instances": tasks}})
     failed = client.get_failed_tasks("sales", RUN)
     assert [t["task_id"] for t in failed] == ["failed", "upstream_failed"]
+
+
+def test_summary_falls_back_to_latest_run(airflow):
+    client, _ = airflow({
+        "/dagRuns": {"dag_runs": [{"dag_run_id": RUN}]},
+        f"/dagRuns/{RUN}": {"state": "failed", "start_date": "s", "end_date": "e"},
+        "/taskInstances": {"task_instances": [{"task_id": "load", "state": "failed"}]},
+    })
+    summary = client.get_dag_run_summary("sales")
+    assert summary["run_id"] == RUN
+    assert summary["state"] == "failed"
+    assert [t["task_id"] for t in summary["failed_tasks"]] == ["load"]
