@@ -96,3 +96,7 @@ def test_upstream_does_not_repeat_shared_parents(settings):
     parents = {"a": ["b", "c"], "b": ["d"], "c": ["d"]}
     settings.dbt_manifest_path.write_text(json.dumps({"nodes": nodes, "parent_map": parents}))
     assert sorted(ids(DbtManifest(settings).get_upstream_models("a"))) == ["a", "b", "c", "d"]
+
+
+def test_downstream_follows_children(dbt):
+    assert ids(dbt.get_downstream_models(STG)) == [STG, FCT, TEST]
