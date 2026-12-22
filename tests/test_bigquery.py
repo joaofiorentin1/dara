@@ -42,3 +42,8 @@ def test_client_is_created_on_first_use_only(bq):
 
 def test_health_returns_true_when_reachable(bq):
     assert bq.health() is True
+
+
+def test_rows_are_returned_as_dicts(bq):
+    bq._get_client().rows = [(("job_id", "j1"),)]
+    assert bq.get_recent_job_failures() == [{"job_id": "j1"}]
