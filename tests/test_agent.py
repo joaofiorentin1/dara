@@ -173,3 +173,27 @@ def test_investigation_prints_the_report(claude, capsys):
     claude.replies = [reply(text("root cause"))]
     agent.run_investigation("sales", output_format="json")
     assert json.dumps({"report": "root cause"}) in capsys.readouterr().out
+
+
+class ReadTracker(dict):
+    """Input dict that remembers which keys the dispatcher reads."""
+
+    def __init__(self, *args):
+        super().__init__(*args)
+        self.read = set()
+
+    def __getitem__(self, key):
+        self.read.add(key)
+        return super().__getitem__(key)
+
+    def get(self, key, default=None):
+        self.read.add(key)
+        return super().get(key, default)
+
+
+@pytest.mark.parametrize("tool", agent.TOOLS, ids=lambda t: t["name"])
+def test_dispatch_reads_exactly_the_declared_inputs(tools, tool):
+    declared = tool["input_schema"]["properties"]
+    inputs = ReadTracker({key: "x" for key in declared})
+    dispatch(tools, tool["name"], inputs)
+    assert inputs.read == set(declared)
