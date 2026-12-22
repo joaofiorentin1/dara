@@ -159,3 +159,11 @@ def test_assistant_turn_precedes_tool_results(claude, tools):
     agent.run_investigation("sales", output_format="markdown")
     assert [m["role"] for m in claude.requests[1]] == ["user", "assistant", "user"]
     assert claude.requests[1][1]["content"] == [call]
+
+
+def test_all_tool_calls_in_a_turn_are_answered(claude, tools):
+    tools.bq.get_recent_job_failures.return_value = []
+    calls = [tool_use("get_bq_recent_failures", {}, use_id=i) for i in ("a", "b")]
+    claude.replies = [reply(*calls, stop_reason="tool_use"), reply(text("done"))]
+    agent.run_investigation("sales", output_format="markdown")
+    assert [r["tool_use_id"] for r in claude.requests[1][-1]["content"]] == ["a", "b"]
