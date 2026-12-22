@@ -16,3 +16,8 @@ def test_defaults_point_to_local_services(monkeypatch):
     assert settings.airflow_base_url == "http://localhost:8080"
     assert settings.dbt_manifest_path == "./target/manifest.json"
     assert settings.webhook_secret == ""
+
+
+def test_environment_overrides_defaults(monkeypatch):
+    monkeypatch.setenv("BIGQUERY_PROJECT", "prod")
+    assert Settings().bigquery_project == "prod"
