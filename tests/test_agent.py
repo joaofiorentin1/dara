@@ -205,3 +205,10 @@ def test_airflow_tools_forward_explicit_inputs(tools):
     dispatch(tools, "get_task_log", log)
     tools.airflow.get_dag_run_summary.assert_called_once_with("d", "r")
     tools.airflow.get_task_log.assert_called_once_with("d", "r", "t", 2)
+
+
+def test_lineage_tools_forward_depth(tools):
+    dispatch(tools, "get_upstream_lineage", {"node_unique_id": "m", "depth": 5})
+    dispatch(tools, "get_downstream_lineage", {"node_unique_id": "m", "depth": 1})
+    tools.dbt.get_upstream_models.assert_called_once_with("m", 5)
+    tools.dbt.get_downstream_models.assert_called_once_with("m", 1)
