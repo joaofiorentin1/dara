@@ -85,3 +85,13 @@ def test_bigquery_lookups_default_to_24_hours(tools):
 def test_investigation_returns_final_text(claude):
     claude.replies = [reply(text("root cause"))]
     assert agent.run_investigation("sales", output_format="markdown") == "root cause"
+
+
+def test_prompt_includes_optional_details(claude):
+    claude.replies = [reply(text("ok"))]
+    agent.run_investigation("sales", "load", "r1", "30% below", output_format="markdown")
+    prompt = claude.requests[0][0]["content"]
+    assert prompt == (
+        "Investigate the failure of DAG `sales`, specifically task `load` (run_id: r1)"
+        ". Additional context: 30% below"
+    )
