@@ -69,3 +69,8 @@ def test_dag_runs_are_requested_newest_first(airflow):
 def test_dag_runs_default_to_empty_list(airflow):
     client, _ = airflow({"/dagRuns": {}})
     assert client.get_dag_runs("sales") == []
+
+
+def test_latest_run_is_the_first_returned(airflow):
+    client, _ = airflow({"/dagRuns": {"dag_runs": [{"dag_run_id": "new"}, {"dag_run_id": "old"}]}})
+    assert client.get_latest_run("sales") == {"dag_run_id": "new"}
