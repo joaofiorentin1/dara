@@ -119,3 +119,8 @@ def test_summary_with_run_id_skips_run_lookup(airflow):
     })
     assert client.get_dag_run_summary("sales", RUN)["state"] == "success"
     assert not any(c["url"].endswith("/dagRuns") for c in fake.calls)
+
+
+def test_summary_reports_dag_without_runs(airflow):
+    client, _ = airflow({"/dagRuns": {"dag_runs": []}})
+    assert client.get_dag_run_summary("sales") == {"error": "No runs found for DAG sales"}
