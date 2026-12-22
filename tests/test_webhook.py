@@ -60,3 +60,11 @@ def test_signature_of_another_body_is_rejected(client, secret, started):
     headers = {"X-Dara-Signature": signature}
     assert client.post(URL, json={"dag_id": "sales"}, headers=headers).status_code == 401
     assert started == []
+
+
+def test_valid_signature_is_accepted(client, secret, started):
+    body = json.dumps({"dag_id": "sales"}).encode()
+    signature = hmac.new(secret, body, hashlib.sha256).hexdigest()
+    response = client.post(URL, content=body, headers={"X-Dara-Signature": signature})
+    assert response.status_code == 200
+    assert started[0]["dag_id"] == "sales"
