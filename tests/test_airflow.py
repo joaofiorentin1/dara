@@ -74,3 +74,8 @@ def test_dag_runs_default_to_empty_list(airflow):
 def test_latest_run_is_the_first_returned(airflow):
     client, _ = airflow({"/dagRuns": {"dag_runs": [{"dag_run_id": "new"}, {"dag_run_id": "old"}]}})
     assert client.get_latest_run("sales") == {"dag_run_id": "new"}
+
+
+def test_latest_run_is_none_without_runs(airflow):
+    client, _ = airflow({"/dagRuns": {"dag_runs": []}})
+    assert client.get_latest_run("sales") is None
