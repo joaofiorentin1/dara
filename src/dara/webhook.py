@@ -1,11 +1,12 @@
 from __future__ import annotations
 
-import hmac
 import hashlib
-from fastapi import FastAPI, Request, HTTPException, BackgroundTasks
+import hmac
 
-from dara.config import settings
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
+
 from dara.agent import run_investigation
+from dara.config import settings
 
 
 def create_app() -> FastAPI:

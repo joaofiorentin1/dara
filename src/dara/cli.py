@@ -38,6 +38,7 @@ def serve(
 ):
     """Start the webhook server to auto-trigger investigations on Airflow failure callbacks."""
     import uvicorn
+
     from dara.webhook import create_app
 
     console.print(Panel(f"[bold]dara webhook[/bold] listening on {host}:{port}", style="green"))
@@ -47,10 +48,10 @@ def serve(
 @app.command()
 def check():
     """Verify connectivity to Airflow, BigQuery, and dbt manifest."""
+    from dara.config import settings
     from dara.tools.airflow import AirflowClient
     from dara.tools.bigquery import BigQueryClient
     from dara.tools.dbt import DbtManifest
-    from dara.config import settings
 
     console.print("[bold]Checking connections...[/bold]\n")
 
