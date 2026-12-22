@@ -71,3 +71,11 @@ def test_freshness_returns_first_row(bq):
 
 def test_freshness_without_rows_is_empty(bq):
     assert bq.check_table_freshness("sales", "orders") == {}
+
+
+def test_jobs_for_dag_unnest_labels(bq):
+    bq.get_recent_jobs_for_dag("sales", hours=12)
+    sql = bq._get_client().queries[0]
+    assert "INTERVAL 12 HOUR" in sql
+    assert "FROM UNNEST(labels) l" in sql
+    assert "l.key = 'airflow_dag_id' AND l.value = 'sales'" in sql
