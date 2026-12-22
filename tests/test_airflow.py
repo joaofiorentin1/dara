@@ -64,3 +64,8 @@ def test_dag_runs_are_requested_newest_first(airflow):
     client, fake = airflow({"/dagRuns": {"dag_runs": []}})
     client.get_dag_runs("sales", limit=2)
     assert fake.calls[0]["params"] == {"limit": 2, "order_by": "-execution_date"}
+
+
+def test_dag_runs_default_to_empty_list(airflow):
+    client, _ = airflow({"/dagRuns": {}})
+    assert client.get_dag_runs("sales") == []
