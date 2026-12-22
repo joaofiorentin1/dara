@@ -104,3 +104,7 @@ def test_downstream_follows_children(dbt):
 
 def test_downstream_respects_depth(dbt):
     assert ids(dbt.get_downstream_models(STG, depth=2)) == [STG, FCT]
+
+
+def test_get_test_info_returns_the_test(dbt):
+    assert dbt.get_test_info("not_null_fct_orders_id")["unique_id"] == TEST
