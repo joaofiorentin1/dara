@@ -77,3 +77,7 @@ def test_task_matches_partial_node_name(dbt):
 
 def test_unrelated_task_returns_none(dbt):
     assert dbt.get_model_for_task("send_email") is None
+
+
+def test_upstream_starts_at_the_node(dbt):
+    assert ids(dbt.get_upstream_models(FCT, depth=2)) == [FCT, STG]
