@@ -1,0 +1,40 @@
+import pytest
+from google.cloud import bigquery
+
+from dara.tools.bigquery import BigQueryClient
+
+
+class FakeBigQuery:
+    """Replaces bigquery.Client and records the SQL it receives."""
+
+    created = []
+
+    def __init__(self, project):
+        self.project = project
+        self.queries = []
+        self.rows = []
+        FakeBigQuery.created.append(self)
+
+    def list_datasets(self, max_results):
+        return iter([])
+
+    def query(self, sql):
+        self.queries.append(sql)
+        return self
+
+    def result(self):
+        return self.rows
+
+
+@pytest.fixture
+def bq(monkeypatch, settings):
+    monkeypatch.setattr(FakeBigQuery, "created", [])
+    monkeypatch.setattr(bigquery, "Client", FakeBigQuery)
+    return BigQueryClient(settings)
+
+
+def test_client_is_created_on_first_use_only(bq):
+    assert FakeBigQuery.created == []
+    bq.health()
+    bq.health()
+    assert [c.project for c in FakeBigQuery.created] == ["my-project"]
