@@ -24,3 +24,7 @@ def test_investigate_forwards_options(monkeypatch):
         "dag_id": "sales", "task_id": "load", "run_id": "r1",
         "context": "late", "output_format": "json",
     }]
+
+
+def test_investigate_requires_a_dag_id():
+    assert runner.invoke(cli.app, ["investigate"]).exit_code == 2
