@@ -197,3 +197,11 @@ def test_dispatch_reads_exactly_the_declared_inputs(tools, tool):
     inputs = ReadTracker({key: "x" for key in declared})
     dispatch(tools, tool["name"], inputs)
     assert inputs.read == set(declared)
+
+
+def test_airflow_tools_forward_explicit_inputs(tools):
+    dispatch(tools, "get_dag_run_summary", {"dag_id": "d", "run_id": "r"})
+    log = {"dag_id": "d", "dag_run_id": "r", "task_id": "t", "try_number": 2}
+    dispatch(tools, "get_task_log", log)
+    tools.airflow.get_dag_run_summary.assert_called_once_with("d", "r")
+    tools.airflow.get_task_log.assert_called_once_with("d", "r", "t", 2)
