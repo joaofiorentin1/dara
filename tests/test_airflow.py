@@ -1,0 +1,38 @@
+import httpx
+import pytest
+
+from dara.tools.airflow import AirflowClient
+
+RUN = "manual__2026-01-01"
+
+
+class FakeAirflow:
+    """Stands in for httpx.get: answers by URL suffix and records each call."""
+
+    def __init__(self, routes):
+        self.routes = routes
+        self.calls = []
+
+    def get(self, url, auth=None, params=None, timeout=None):
+        self.calls.append({"url": url, "auth": auth, "params": params})
+        for suffix, answer in self.routes.items():
+            if url.endswith(suffix):
+                kwargs = {"text": answer} if isinstance(answer, str) else {"json": answer}
+                return httpx.Response(200, request=httpx.Request("GET", url), **kwargs)
+        return httpx.Response(404, request=httpx.Request("GET", url))
+
+
+@pytest.fixture
+def airflow(monkeypatch, settings):
+    def build(routes):
+        fake = FakeAirflow(routes)
+        monkeypatch.setattr(httpx, "get", fake.get)
+        return AirflowClient(settings), fake
+
+    return build
+
+
+def test_base_url_trailing_slash_is_stripped(airflow):
+    client, fake = airflow({"/health": {}})
+    client.health()
+    assert fake.calls[0]["url"] == "http://airflow.test/api/v1/health"
