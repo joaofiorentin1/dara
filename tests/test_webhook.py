@@ -48,3 +48,8 @@ def test_callback_forwards_payload_to_investigation(client, started):
     payload = {"dag_id": "sales", "task_id": "load", "run_id": "r1", "context": "late"}
     client.post(URL, json=payload)
     assert started == [{**payload, "output_format": "markdown"}]
+
+
+def test_unsigned_callback_is_rejected(client, secret, started):
+    assert client.post(URL, json={"dag_id": "sales"}).status_code == 401
+    assert started == []
