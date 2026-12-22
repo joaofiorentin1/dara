@@ -123,3 +123,8 @@ def test_investigation_stops_after_ten_rounds(claude, tools):
     result = agent.run_investigation("sales", output_format="markdown")
     assert result == "Investigation reached maximum iterations without conclusion."
     assert len(claude.requests) == 10
+
+
+def test_json_output_wraps_the_report(capsys):
+    agent._render_output("causa: nulos", "json")
+    assert json.loads(capsys.readouterr().out.strip()) == {"report": "causa: nulos"}
