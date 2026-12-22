@@ -65,3 +65,7 @@ def test_get_node_unknown_returns_none(dbt):
 
 def test_task_matches_model_with_same_name(dbt):
     assert dbt.get_model_for_task("fct_orders")["unique_id"] == FCT
+
+
+def test_task_test_prefix_is_ignored(dbt):
+    assert dbt.get_model_for_task("test_stg_orders")["unique_id"] == STG
