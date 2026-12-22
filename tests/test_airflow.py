@@ -42,3 +42,9 @@ def test_requests_use_configured_credentials(airflow):
     client, fake = airflow({"/health": {}})
     client.health()
     assert fake.calls[0]["auth"] == ("user", "pass")
+
+
+def test_http_error_is_raised(airflow):
+    client, _ = airflow({})
+    with pytest.raises(httpx.HTTPStatusError):
+        client.health()
