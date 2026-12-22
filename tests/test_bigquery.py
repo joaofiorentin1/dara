@@ -47,3 +47,10 @@ def test_health_returns_true_when_reachable(bq):
 def test_rows_are_returned_as_dicts(bq):
     bq._get_client().rows = [(("job_id", "j1"),)]
     assert bq.get_recent_job_failures() == [{"job_id": "j1"}]
+
+
+def test_job_failures_filter_by_hours_and_error(bq):
+    bq.get_recent_job_failures(hours=6)
+    sql = bq._get_client().queries[0]
+    assert "INTERVAL 6 HOUR" in sql
+    assert "error_result IS NOT NULL" in sql
