@@ -50,3 +50,12 @@ def test_serve_uses_host_and_port(monkeypatch):
     monkeypatch.setattr("uvicorn.run", lambda app, host, port: calls.append((host, port)))
     runner.invoke(cli.app, ["serve", "--host", "127.0.0.1", "--port", "9100"])
     assert calls == [("127.0.0.1", 9100)]
+
+
+def test_defaults_for_output_and_port(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(agent, "run_investigation", lambda **kwargs: seen.update(kwargs))
+    monkeypatch.setattr("uvicorn.run", lambda app, host, port: seen.update(port=port))
+    runner.invoke(cli.app, ["investigate", "sales"])
+    runner.invoke(cli.app, ["serve"])
+    assert (seen["output_format"], seen["port"]) == ("terminal", 9000)
