@@ -31,3 +31,10 @@ def test_webhook_port_is_an_integer(monkeypatch):
 def test_webhook_secret_comes_from_environment(monkeypatch):
     monkeypatch.setenv("DARA_WEBHOOK_SECRET", "s3cret")
     assert Settings().webhook_secret == "s3cret"
+
+
+def test_airflow_credentials_are_not_mixed_up(monkeypatch):
+    monkeypatch.setenv("AIRFLOW_USERNAME", "ana")
+    monkeypatch.setenv("AIRFLOW_PASSWORD", "pw")
+    settings = Settings()
+    assert (settings.airflow_username, settings.airflow_password) == ("ana", "pw")
