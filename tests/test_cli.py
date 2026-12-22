@@ -43,3 +43,10 @@ def test_check_continues_after_a_failure(monkeypatch, healthy):
     output = runner.invoke(cli.app, ["check"]).output
     assert "✗ Airflow: refused" in output
     assert "✓ dbt manifest" in output
+
+
+def test_serve_uses_host_and_port(monkeypatch):
+    calls = []
+    monkeypatch.setattr("uvicorn.run", lambda app, host, port: calls.append((host, port)))
+    runner.invoke(cli.app, ["serve", "--host", "127.0.0.1", "--port", "9100"])
+    assert calls == [("127.0.0.1", 9100)]
