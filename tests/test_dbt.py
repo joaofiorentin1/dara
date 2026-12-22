@@ -49,3 +49,7 @@ def test_manifest_is_cached_after_first_read(dbt, manifest_file):
     dbt.health()
     manifest_file.unlink()
     assert dbt.get_node("fct_orders")["unique_id"] == FCT
+
+
+def test_get_node_by_name(dbt):
+    assert dbt.get_node("stg_orders")["unique_id"] == STG
