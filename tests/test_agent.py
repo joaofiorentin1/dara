@@ -128,3 +128,8 @@ def test_investigation_stops_after_ten_rounds(claude, tools):
 def test_json_output_wraps_the_report(capsys):
     agent._render_output("causa: nulos", "json")
     assert json.loads(capsys.readouterr().out.strip()) == {"report": "causa: nulos"}
+
+
+def test_markdown_output_is_unchanged(capsys):
+    agent._render_output("# Report", "markdown")
+    assert capsys.readouterr().out.strip() == "# Report"
