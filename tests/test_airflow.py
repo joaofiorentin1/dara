@@ -79,3 +79,9 @@ def test_latest_run_is_the_first_returned(airflow):
 def test_latest_run_is_none_without_runs(airflow):
     client, _ = airflow({"/dagRuns": {"dag_runs": []}})
     assert client.get_latest_run("sales") is None
+
+
+def test_task_instances_are_unwrapped(airflow):
+    tasks = [{"task_id": "load", "state": "success"}]
+    client, _ = airflow({f"/dagRuns/{RUN}/taskInstances": {"task_instances": tasks}})
+    assert client.get_task_instances("sales", RUN) == tasks
