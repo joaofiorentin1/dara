@@ -53,3 +53,10 @@ def test_callback_forwards_payload_to_investigation(client, started):
 def test_unsigned_callback_is_rejected(client, secret, started):
     assert client.post(URL, json={"dag_id": "sales"}).status_code == 401
     assert started == []
+
+
+def test_signature_of_another_body_is_rejected(client, secret, started):
+    signature = hmac.new(secret, b"other", hashlib.sha256).hexdigest()
+    headers = {"X-Dara-Signature": signature}
+    assert client.post(URL, json={"dag_id": "sales"}, headers=headers).status_code == 401
+    assert started == []
