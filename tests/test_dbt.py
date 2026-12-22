@@ -43,3 +43,9 @@ def test_missing_manifest_raises(settings):
 
 def test_health_returns_true_with_manifest(dbt):
     assert dbt.health() is True
+
+
+def test_manifest_is_cached_after_first_read(dbt, manifest_file):
+    dbt.health()
+    manifest_file.unlink()
+    assert dbt.get_node("fct_orders")["unique_id"] == FCT
