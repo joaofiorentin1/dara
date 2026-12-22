@@ -108,3 +108,7 @@ def test_downstream_respects_depth(dbt):
 
 def test_get_test_info_returns_the_test(dbt):
     assert dbt.get_test_info("not_null_fct_orders_id")["unique_id"] == TEST
+
+
+def test_get_test_info_ignores_models(dbt):
+    assert dbt.get_test_info("fct_orders") is None
