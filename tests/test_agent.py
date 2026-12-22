@@ -60,3 +60,9 @@ def test_declared_tools_run_with_required_inputs(tools, tool):
 def test_task_log_defaults_to_first_try(tools):
     dispatch(tools, "get_task_log", {"dag_id": "d", "dag_run_id": "r", "task_id": "t"})
     tools.airflow.get_task_log.assert_called_once_with("d", "r", "t", 1)
+
+
+def test_task_without_dbt_model_returns_error(tools):
+    tools.dbt.get_model_for_task.return_value = None
+    result = dispatch(tools, "get_dbt_model_for_task", {"task_id": "send_email"})
+    assert result == {"error": "No dbt model found for task 'send_email'"}
