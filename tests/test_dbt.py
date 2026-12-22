@@ -61,3 +61,7 @@ def test_get_node_by_unique_id_suffix(dbt):
 
 def test_get_node_unknown_returns_none(dbt):
     assert dbt.get_node("missing") is None
+
+
+def test_task_matches_model_with_same_name(dbt):
+    assert dbt.get_model_for_task("fct_orders")["unique_id"] == FCT
