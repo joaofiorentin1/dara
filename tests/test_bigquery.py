@@ -78,4 +78,4 @@ def test_jobs_for_dag_unnest_labels(bq):
     sql = bq._get_client().queries[0]
     assert "INTERVAL 12 HOUR" in sql
     assert "FROM UNNEST(labels) l" in sql
-    assert "l.key = 'airflow_dag_id' AND l.value = 'sales'" in sql
+    assert "l.key = 'airflow-dag' AND l.value = LOWER('sales')" in sql

@@ -69,7 +69,7 @@ class BigQueryClient:
                 creation_time >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL {hours} HOUR)
                 AND EXISTS (
                     SELECT 1 FROM UNNEST(labels) l
-                    WHERE l.key = 'airflow_dag_id' AND l.value = '{dag_id}'
+                    WHERE l.key = 'airflow-dag' AND l.value = LOWER('{dag_id}')
                 )
             ORDER BY creation_time DESC
             LIMIT 20
