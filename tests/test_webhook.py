@@ -31,3 +31,9 @@ def secret(monkeypatch, client):
 
 def test_health_endpoint(client):
     assert client.get("/health").json() == {"status": "ok"}
+
+
+def test_missing_dag_id_is_rejected(client, started):
+    response = client.post(URL, json={"task_id": "load"})
+    assert response.status_code == 400
+    assert started == []
