@@ -212,3 +212,12 @@ def test_lineage_tools_forward_depth(tools):
     dispatch(tools, "get_downstream_lineage", {"node_unique_id": "m", "depth": 1})
     tools.dbt.get_upstream_models.assert_called_once_with("m", 5)
     tools.dbt.get_downstream_models.assert_called_once_with("m", 1)
+
+
+def test_bigquery_tools_forward_explicit_inputs(tools):
+    dispatch(tools, "get_bq_recent_failures", {"hours": 2})
+    dispatch(tools, "get_bq_jobs_for_dag", {"dag_id": "d", "hours": 3})
+    dispatch(tools, "check_table_freshness", {"dataset": "sales", "table": "orders"})
+    tools.bq.get_recent_job_failures.assert_called_once_with(2)
+    tools.bq.get_recent_jobs_for_dag.assert_called_once_with("d", 3)
+    tools.bq.check_table_freshness.assert_called_once_with("sales", "orders")
