@@ -122,3 +122,9 @@ def test_failed_tests_come_from_run_results(dbt, manifest_file):
 
 def test_failed_tests_empty_without_run_results(dbt):
     assert dbt.list_failed_tests() == []
+
+
+def test_failed_tests_accept_custom_path(dbt, tmp_path):
+    path = tmp_path / "custom.json"
+    path.write_text(json.dumps({"results": [{"status": "fail"}]}))
+    assert dbt.list_failed_tests(str(path)) == [{"status": "fail"}]
