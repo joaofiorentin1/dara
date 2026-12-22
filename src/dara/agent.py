@@ -243,7 +243,7 @@ def _render_output(text: str, output_format: str):
     console.print()
     if output_format == "terminal":
         console.print(
-            Panel(Markdown(text), title="[bold red]dara — RCA Report[/bold]", border_style="red")
+            Panel(Markdown(text), title="[bold red]dara — RCA Report[/]", border_style="red")
         )
     elif output_format == "markdown":
         print(text)

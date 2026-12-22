@@ -133,3 +133,10 @@ def test_json_output_wraps_the_report(capsys):
 def test_markdown_output_is_unchanged(capsys):
     agent._render_output("# Report", "markdown")
     assert capsys.readouterr().out.strip() == "# Report"
+
+
+def test_terminal_output_shows_the_report(capsys):
+    agent._render_output("root cause", "terminal")
+    out = capsys.readouterr().out
+    assert "dara — RCA Report" in out
+    assert "root cause" in out
