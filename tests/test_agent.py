@@ -31,9 +31,10 @@ def tools(monkeypatch):
 @pytest.fixture
 def claude(monkeypatch, tools):
     """Scripted model: returns queued replies and keeps the messages of each request."""
-    model = SimpleNamespace(replies=[], requests=[])
+    model = SimpleNamespace(replies=[], requests=[], kwargs=[])
 
     def create(**kwargs):
+        model.kwargs.append(kwargs)
         model.requests.append(list(kwargs["messages"]))
         return model.replies.pop(0)
 
@@ -140,3 +141,12 @@ def test_terminal_output_shows_the_report(capsys):
     out = capsys.readouterr().out
     assert "dara — RCA Report" in out
     assert "root cause" in out
+
+
+def test_request_carries_prompt_tools_and_model(claude):
+    claude.replies = [reply(text("ok"))]
+    agent.run_investigation("sales", output_format="markdown")
+    sent = claude.kwargs[0]
+    assert sent["system"] == agent.SYSTEM_PROMPT
+    assert sent["tools"] == agent.TOOLS
+    assert sent["model"] == agent.settings.anthropic_model
