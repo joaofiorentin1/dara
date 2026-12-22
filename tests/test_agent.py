@@ -48,3 +48,10 @@ def dispatch(tools, name, tool_input):
 
 def test_unknown_tool_returns_error(tools):
     assert dispatch(tools, "nope", {}) == {"error": "Unknown tool: nope"}
+
+
+@pytest.mark.parametrize("tool", agent.TOOLS, ids=lambda t: t["name"])
+def test_declared_tools_run_with_required_inputs(tools, tool):
+    required = {key: "x" for key in tool["input_schema"].get("required", [])}
+    result = dispatch(tools, tool["name"], required)
+    assert isinstance(result, Mock)
