@@ -53,3 +53,8 @@ def test_http_error_is_raised(airflow):
 def test_health_returns_true_when_reachable(airflow):
     client, _ = airflow({"/health": {"scheduler": {"status": "healthy"}}})
     assert client.health() is True
+
+
+def test_get_dag_returns_payload(airflow):
+    client, _ = airflow({"/dags/sales": {"dag_id": "sales"}})
+    assert client.get_dag("sales") == {"dag_id": "sales"}
