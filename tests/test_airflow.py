@@ -48,3 +48,8 @@ def test_http_error_is_raised(airflow):
     client, _ = airflow({})
     with pytest.raises(httpx.HTTPStatusError):
         client.health()
+
+
+def test_health_returns_true_when_reachable(airflow):
+    client, _ = airflow({"/health": {"scheduler": {"status": "healthy"}}})
+    assert client.health() is True
