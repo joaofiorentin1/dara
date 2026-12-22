@@ -130,3 +130,10 @@ def test_task_log_http_error_is_raised(airflow):
     client, _ = airflow({})
     with pytest.raises(httpx.HTTPStatusError):
         client.get_task_log("sales", RUN, "load")
+
+
+def test_summary_keeps_run_dates(airflow):
+    dates = {"execution_date": "d0", "start_date": "d1", "end_date": "d2"}
+    client, _ = airflow({f"/dagRuns/{RUN}": dates, "/taskInstances": {"task_instances": []}})
+    summary = client.get_dag_run_summary("sales", RUN)
+    assert {key: summary[key] for key in dates} == dates
