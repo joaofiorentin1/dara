@@ -15,8 +15,12 @@ def investigate(
     dag_id: str = typer.Argument(..., help="DAG ID to investigate"),
     task_id: str = typer.Option(None, "--task", "-t", help="Specific task ID"),
     run_id: str = typer.Option(None, "--run", "-r", help="Specific run ID (latest if omitted)"),
-    context: str = typer.Option(None, "--context", "-c", help="Extra context (e.g. 'numbers 30% below')"),
-    output: str = typer.Option("terminal", "--output", "-o", help="Output format: terminal | markdown | json"),
+    context: str = typer.Option(
+        None, "--context", "-c", help="Extra context (e.g. 'numbers 30% below')"
+    ),
+    output: str = typer.Option(
+        "terminal", "--output", "-o", help="Output format: terminal | markdown | json"
+    ),
 ):
     """Investigate a DAG failure and produce a root-cause analysis report."""
     from dara.agent import run_investigation
@@ -38,6 +42,7 @@ def serve(
 ):
     """Start the webhook server to auto-trigger investigations on Airflow failure callbacks."""
     import uvicorn
+
     from dara.webhook import create_app
 
     console.print(Panel(f"[bold]dara webhook[/bold] listening on {host}:{port}", style="green"))
@@ -47,10 +52,10 @@ def serve(
 @app.command()
 def check():
     """Verify connectivity to Airflow, BigQuery, and dbt manifest."""
+    from dara.config import settings
     from dara.tools.airflow import AirflowClient
     from dara.tools.bigquery import BigQueryClient
     from dara.tools.dbt import DbtManifest
-    from dara.config import settings
 
     console.print("[bold]Checking connections...[/bold]\n")
 

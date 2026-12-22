@@ -1,7 +1,8 @@
 from __future__ import annotations
 
-import httpx
 from typing import Any
+
+import httpx
 
 
 class AirflowClient:
@@ -35,7 +36,10 @@ class AirflowClient:
         return data.get("task_instances", [])
 
     def get_task_log(self, dag_id: str, dag_run_id: str, task_id: str, try_number: int = 1) -> str:
-        url = f"{self._base}/api/v1/dags/{dag_id}/dagRuns/{dag_run_id}/taskInstances/{task_id}/logs/{try_number}"
+        url = (
+            f"{self._base}/api/v1/dags/{dag_id}/dagRuns/{dag_run_id}"
+            f"/taskInstances/{task_id}/logs/{try_number}"
+        )
         r = httpx.get(url, auth=self._auth, timeout=30)
         r.raise_for_status()
         return r.text

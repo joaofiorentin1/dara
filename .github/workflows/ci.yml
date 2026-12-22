@@ -26,3 +26,6 @@ jobs:
 
       - name: Smoke import check
         run: python -c "import dara.cli"
+
+      - name: Run tests
+        run: pytest tests/ -q

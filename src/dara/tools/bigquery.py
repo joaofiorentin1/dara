@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from typing import Any
-
 
 class BigQueryClient:
     def __init__(self, settings):
@@ -69,7 +67,10 @@ class BigQueryClient:
             FROM `{self._project}`.`region-us`.INFORMATION_SCHEMA.JOBS
             WHERE
                 creation_time >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL {hours} HOUR)
-                AND labels.airflow_dag_id = '{dag_id}'
+                AND EXISTS (
+                    SELECT 1 FROM UNNEST(labels) l
+                    WHERE l.key = 'airflow_dag_id' AND l.value = '{dag_id}'
+                )
             ORDER BY creation_time DESC
             LIMIT 20
         """
