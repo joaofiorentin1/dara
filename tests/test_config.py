@@ -21,3 +21,8 @@ def test_defaults_point_to_local_services(monkeypatch):
 def test_environment_overrides_defaults(monkeypatch):
     monkeypatch.setenv("BIGQUERY_PROJECT", "prod")
     assert Settings().bigquery_project == "prod"
+
+
+def test_webhook_port_is_an_integer(monkeypatch):
+    monkeypatch.setenv("DARA_WEBHOOK_PORT", "8123")
+    assert Settings().webhook_port == 8123
