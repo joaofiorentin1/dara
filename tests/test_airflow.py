@@ -110,3 +110,12 @@ def test_summary_falls_back_to_latest_run(airflow):
     assert summary["run_id"] == RUN
     assert summary["state"] == "failed"
     assert [t["task_id"] for t in summary["failed_tasks"]] == ["load"]
+
+
+def test_summary_with_run_id_skips_run_lookup(airflow):
+    client, fake = airflow({
+        f"/dagRuns/{RUN}": {"state": "success"},
+        "/taskInstances": {"task_instances": []},
+    })
+    assert client.get_dag_run_summary("sales", RUN)["state"] == "success"
+    assert not any(c["url"].endswith("/dagRuns") for c in fake.calls)
