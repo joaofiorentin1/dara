@@ -54,3 +54,10 @@ def test_job_failures_filter_by_hours_and_error(bq):
     sql = bq._get_client().queries[0]
     assert "INTERVAL 6 HOUR" in sql
     assert "error_result IS NOT NULL" in sql
+
+
+def test_table_history_filters_by_table_and_days(bq):
+    bq.get_table_row_count_history("sales", "orders", days=3)
+    sql = bq._get_client().queries[0]
+    assert "INTERVAL 3 DAY" in sql
+    assert "t.dataset_id = 'sales' AND t.table_id = 'orders'" in sql
