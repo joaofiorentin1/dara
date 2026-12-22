@@ -95,3 +95,13 @@ def test_prompt_includes_optional_details(claude):
         "Investigate the failure of DAG `sales`, specifically task `load` (run_id: r1)"
         ". Additional context: 30% below"
     )
+
+
+def test_tool_results_are_sent_back(claude, tools):
+    tools.bq.check_table_freshness.return_value = {"row_count": 0}
+    call = tool_use("check_table_freshness", {"dataset": "d", "table": "t"}, use_id="abc")
+    claude.replies = [reply(call, stop_reason="tool_use"), reply(text("done"))]
+    agent.run_investigation("sales", output_format="markdown")
+    result = claude.requests[1][-1]["content"][0]
+    assert result["tool_use_id"] == "abc"
+    assert json.loads(result["content"]) == {"row_count": 0}
