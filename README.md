@@ -170,7 +170,7 @@ default_args = {
 PRs são bem-vindos. Para mudanças grandes, abra uma issue antes.
 
 ```bash
-git clone https://github.com/fiorentinjoao/dara
+git clone https://github.com/joaofiorentin1/dara
 cd dara
 uv sync --extra dev
 ```
