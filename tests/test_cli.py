@@ -33,3 +33,13 @@ def test_investigate_requires_a_dag_id():
 def test_check_lists_all_connections(healthy):
     output = runner.invoke(cli.app, ["check"]).output
     assert [name in output for name in ("✓ Airflow", "✓ BigQuery", "✓ dbt manifest")] == [True] * 3
+
+
+def test_check_continues_after_a_failure(monkeypatch, healthy):
+    def broken(self):
+        raise RuntimeError("refused")
+
+    monkeypatch.setattr(AirflowClient, "health", broken)
+    output = runner.invoke(cli.app, ["check"]).output
+    assert "✗ Airflow: refused" in output
+    assert "✓ dbt manifest" in output
