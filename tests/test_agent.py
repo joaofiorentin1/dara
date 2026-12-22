@@ -55,3 +55,8 @@ def test_declared_tools_run_with_required_inputs(tools, tool):
     required = {key: "x" for key in tool["input_schema"].get("required", [])}
     result = dispatch(tools, tool["name"], required)
     assert isinstance(result, Mock)
+
+
+def test_task_log_defaults_to_first_try(tools):
+    dispatch(tools, "get_task_log", {"dag_id": "d", "dag_run_id": "r", "task_id": "t"})
+    tools.airflow.get_task_log.assert_called_once_with("d", "r", "t", 1)
