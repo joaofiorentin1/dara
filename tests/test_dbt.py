@@ -57,3 +57,7 @@ def test_get_node_by_name(dbt):
 
 def test_get_node_by_unique_id_suffix(dbt):
     assert dbt.get_node("not_null_fct_orders_id.abc123")["unique_id"] == TEST
+
+
+def test_get_node_unknown_returns_none(dbt):
+    assert dbt.get_node("missing") is None
