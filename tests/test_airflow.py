@@ -58,3 +58,9 @@ def test_health_returns_true_when_reachable(airflow):
 def test_get_dag_returns_payload(airflow):
     client, _ = airflow({"/dags/sales": {"dag_id": "sales"}})
     assert client.get_dag("sales") == {"dag_id": "sales"}
+
+
+def test_dag_runs_are_requested_newest_first(airflow):
+    client, fake = airflow({"/dagRuns": {"dag_runs": []}})
+    client.get_dag_runs("sales", limit=2)
+    assert fake.calls[0]["params"] == {"limit": 2, "order_by": "-execution_date"}
