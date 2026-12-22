@@ -80,3 +80,8 @@ def test_bigquery_lookups_default_to_24_hours(tools):
     dispatch(tools, "get_bq_jobs_for_dag", {"dag_id": "d"})
     tools.bq.get_recent_job_failures.assert_called_once_with(24)
     tools.bq.get_recent_jobs_for_dag.assert_called_once_with("d", 24)
+
+
+def test_investigation_returns_final_text(claude):
+    claude.replies = [reply(text("root cause"))]
+    assert agent.run_investigation("sales", output_format="markdown") == "root cause"
