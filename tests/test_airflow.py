@@ -36,3 +36,9 @@ def test_base_url_trailing_slash_is_stripped(airflow):
     client, fake = airflow({"/health": {}})
     client.health()
     assert fake.calls[0]["url"] == "http://airflow.test/api/v1/health"
+
+
+def test_requests_use_configured_credentials(airflow):
+    client, fake = airflow({"/health": {}})
+    client.health()
+    assert fake.calls[0]["auth"] == ("user", "pass")
