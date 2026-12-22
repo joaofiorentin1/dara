@@ -53,3 +53,7 @@ def test_manifest_is_cached_after_first_read(dbt, manifest_file):
 
 def test_get_node_by_name(dbt):
     assert dbt.get_node("stg_orders")["unique_id"] == STG
+
+
+def test_get_node_by_unique_id_suffix(dbt):
+    assert dbt.get_node("not_null_fct_orders_id.abc123")["unique_id"] == TEST
