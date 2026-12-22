@@ -114,3 +114,12 @@ def test_tool_errors_are_reported_to_the_model(claude, tools):
     assert agent.run_investigation("sales", output_format="markdown") == "done"
     result = claude.requests[1][-1]["content"][0]
     assert json.loads(result["content"]) == {"error": "no access"}
+
+
+def test_investigation_stops_after_ten_rounds(claude, tools):
+    tools.bq.get_recent_job_failures.return_value = []
+    call = tool_use("get_bq_recent_failures", {})
+    claude.replies = [reply(call, stop_reason="tool_use") for _ in range(11)]
+    result = agent.run_investigation("sales", output_format="markdown")
+    assert result == "Investigation reached maximum iterations without conclusion."
+    assert len(claude.requests) == 10
