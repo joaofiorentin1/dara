@@ -37,3 +37,8 @@ def test_missing_dag_id_is_rejected(client, started):
     response = client.post(URL, json={"task_id": "load"})
     assert response.status_code == 400
     assert started == []
+
+
+def test_callback_is_acknowledged(client):
+    response = client.post(URL, json={"dag_id": "sales"})
+    assert response.json() == {"status": "investigation_started", "dag_id": "sales"}
