@@ -73,3 +73,7 @@ def test_task_test_prefix_is_ignored(dbt):
 
 def test_task_matches_partial_node_name(dbt):
     assert dbt.get_model_for_task("test_not_null_fct_orders")["unique_id"] == TEST
+
+
+def test_unrelated_task_returns_none(dbt):
+    assert dbt.get_model_for_task("send_email") is None
