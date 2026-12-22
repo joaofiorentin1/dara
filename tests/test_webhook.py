@@ -42,3 +42,9 @@ def test_missing_dag_id_is_rejected(client, started):
 def test_callback_is_acknowledged(client):
     response = client.post(URL, json={"dag_id": "sales"})
     assert response.json() == {"status": "investigation_started", "dag_id": "sales"}
+
+
+def test_callback_forwards_payload_to_investigation(client, started):
+    payload = {"dag_id": "sales", "task_id": "load", "run_id": "r1", "context": "late"}
+    client.post(URL, json=payload)
+    assert started == [{**payload, "output_format": "markdown"}]
