@@ -38,3 +38,7 @@ def test_client_is_created_on_first_use_only(bq):
     bq.health()
     bq.health()
     assert [c.project for c in FakeBigQuery.created] == ["my-project"]
+
+
+def test_health_returns_true_when_reachable(bq):
+    assert bq.health() is True
