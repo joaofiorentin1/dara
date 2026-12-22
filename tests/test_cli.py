@@ -1,0 +1,26 @@
+import pytest
+from typer.testing import CliRunner
+
+from dara import agent, cli
+from dara.tools.airflow import AirflowClient
+from dara.tools.bigquery import BigQueryClient
+from dara.tools.dbt import DbtManifest
+
+runner = CliRunner()
+
+
+@pytest.fixture
+def healthy(monkeypatch):
+    for client in (AirflowClient, BigQueryClient, DbtManifest):
+        monkeypatch.setattr(client, "health", lambda self: True)
+
+
+def test_investigate_forwards_options(monkeypatch):
+    calls = []
+    monkeypatch.setattr(agent, "run_investigation", lambda **kwargs: calls.append(kwargs))
+    args = ["investigate", "sales", "-t", "load", "-r", "r1", "-c", "late", "-o", "json"]
+    assert runner.invoke(cli.app, args).exit_code == 0
+    assert calls == [{
+        "dag_id": "sales", "task_id": "load", "run_id": "r1",
+        "context": "late", "output_format": "json",
+    }]
