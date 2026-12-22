@@ -26,3 +26,8 @@ def test_environment_overrides_defaults(monkeypatch):
 def test_webhook_port_is_an_integer(monkeypatch):
     monkeypatch.setenv("DARA_WEBHOOK_PORT", "8123")
     assert Settings().webhook_port == 8123
+
+
+def test_webhook_secret_comes_from_environment(monkeypatch):
+    monkeypatch.setenv("DARA_WEBHOOK_SECRET", "s3cret")
+    assert Settings().webhook_secret == "s3cret"
