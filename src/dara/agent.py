@@ -139,7 +139,9 @@ TOOLS = [
 ]
 
 
-def _dispatch_tool(name: str, inputs: dict, airflow: AirflowClient, bq: BigQueryClient, dbt: DbtManifest) -> Any:
+def _dispatch_tool(
+    name: str, inputs: dict, airflow: AirflowClient, bq: BigQueryClient, dbt: DbtManifest
+) -> Any:
     if name == "get_dag_run_summary":
         return airflow.get_dag_run_summary(inputs["dag_id"], inputs.get("run_id"))
     elif name == "get_task_log":
@@ -216,7 +218,10 @@ def run_investigation(
         tool_results = []
 
         for tool_use in tool_uses:
-            console.print(f"  [cyan]→[/cyan] [bold]{tool_use.name}[/bold]({json.dumps(tool_use.input, ensure_ascii=False)})")
+            console.print(
+                f"  [cyan]→[/cyan] [bold]{tool_use.name}[/bold]"
+                f"({json.dumps(tool_use.input, ensure_ascii=False)})"
+            )
             try:
                 result = _dispatch_tool(tool_use.name, tool_use.input, airflow, bq, dbt)
                 result_str = json.dumps(result, default=str, ensure_ascii=False)
@@ -237,7 +242,9 @@ def run_investigation(
 def _render_output(text: str, output_format: str):
     console.print()
     if output_format == "terminal":
-        console.print(Panel(Markdown(text), title="[bold red]dara — RCA Report[/bold]", border_style="red"))
+        console.print(
+            Panel(Markdown(text), title="[bold red]dara — RCA Report[/bold]", border_style="red")
+        )
     elif output_format == "markdown":
         print(text)
     elif output_format == "json":
