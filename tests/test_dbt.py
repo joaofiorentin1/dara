@@ -128,3 +128,10 @@ def test_failed_tests_accept_custom_path(dbt, tmp_path):
     path = tmp_path / "custom.json"
     path.write_text(json.dumps({"results": [{"status": "fail"}]}))
     assert dbt.list_failed_tests(str(path)) == [{"status": "fail"}]
+
+
+def test_downstream_does_not_repeat_shared_children(settings):
+    nodes = {k: {"unique_id": k} for k in ("a", "b", "c", "d")}
+    children = {"a": ["b", "c"], "b": ["d"], "c": ["d"]}
+    settings.dbt_manifest_path.write_text(json.dumps({"nodes": nodes, "child_map": children}))
+    assert sorted(ids(DbtManifest(settings).get_downstream_models("a"))) == ["a", "b", "c", "d"]
