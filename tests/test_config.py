@@ -7,3 +7,12 @@ def test_api_key_is_required(monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY")
     with pytest.raises(KeyError, match="ANTHROPIC_API_KEY"):
         Settings()
+
+
+def test_defaults_point_to_local_services(monkeypatch):
+    for name in ("AIRFLOW_BASE_URL", "DBT_MANIFEST_PATH", "DARA_WEBHOOK_SECRET"):
+        monkeypatch.delenv(name, raising=False)
+    settings = Settings()
+    assert settings.airflow_base_url == "http://localhost:8080"
+    assert settings.dbt_manifest_path == "./target/manifest.json"
+    assert settings.webhook_secret == ""
