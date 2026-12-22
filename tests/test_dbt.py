@@ -100,3 +100,7 @@ def test_upstream_does_not_repeat_shared_parents(settings):
 
 def test_downstream_follows_children(dbt):
     assert ids(dbt.get_downstream_models(STG)) == [STG, FCT, TEST]
+
+
+def test_downstream_respects_depth(dbt):
+    assert ids(dbt.get_downstream_models(STG, depth=2)) == [STG, FCT]
