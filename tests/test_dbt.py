@@ -89,3 +89,10 @@ def test_upstream_reaches_sources(dbt):
 
 def test_upstream_depth_one_is_only_the_node(dbt):
     assert ids(dbt.get_upstream_models(FCT, depth=1)) == [FCT]
+
+
+def test_upstream_does_not_repeat_shared_parents(settings):
+    nodes = {k: {"unique_id": k} for k in ("a", "b", "c", "d")}
+    parents = {"a": ["b", "c"], "b": ["d"], "c": ["d"]}
+    settings.dbt_manifest_path.write_text(json.dumps({"nodes": nodes, "parent_map": parents}))
+    assert sorted(ids(DbtManifest(settings).get_upstream_models("a"))) == ["a", "b", "c", "d"]
