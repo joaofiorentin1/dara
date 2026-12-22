@@ -67,3 +67,7 @@ def test_freshness_returns_first_row(bq):
     bq._get_client().rows = [{"last_partition": "2026-01-01", "row_count": 7}]
     assert bq.check_table_freshness("sales", "orders")["row_count"] == 7
     assert "`my-project.sales.orders`" in bq._get_client().queries[0]
+
+
+def test_freshness_without_rows_is_empty(bq):
+    assert bq.check_table_freshness("sales", "orders") == {}
