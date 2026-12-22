@@ -85,3 +85,8 @@ def test_task_instances_are_unwrapped(airflow):
     tasks = [{"task_id": "load", "state": "success"}]
     client, _ = airflow({f"/dagRuns/{RUN}/taskInstances": {"task_instances": tasks}})
     assert client.get_task_instances("sales", RUN) == tasks
+
+
+def test_task_log_uses_the_requested_try(airflow):
+    client, _ = airflow({f"/dags/sales/dagRuns/{RUN}/taskInstances/load/logs/3": "boom"})
+    assert client.get_task_log("sales", RUN, "load", try_number=3) == "boom"
