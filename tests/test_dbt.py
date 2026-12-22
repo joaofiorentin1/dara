@@ -39,3 +39,7 @@ def ids(nodes):
 def test_missing_manifest_raises(settings):
     with pytest.raises(FileNotFoundError, match="dbt manifest not found"):
         DbtManifest(settings).health()
+
+
+def test_health_returns_true_with_manifest(dbt):
+    assert dbt.health() is True
