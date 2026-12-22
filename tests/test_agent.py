@@ -167,3 +167,9 @@ def test_all_tool_calls_in_a_turn_are_answered(claude, tools):
     claude.replies = [reply(*calls, stop_reason="tool_use"), reply(text("done"))]
     agent.run_investigation("sales", output_format="markdown")
     assert [r["tool_use_id"] for r in claude.requests[1][-1]["content"]] == ["a", "b"]
+
+
+def test_investigation_prints_the_report(claude, capsys):
+    claude.replies = [reply(text("root cause"))]
+    agent.run_investigation("sales", output_format="json")
+    assert json.dumps({"report": "root cause"}) in capsys.readouterr().out
