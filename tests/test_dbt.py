@@ -118,3 +118,7 @@ def test_failed_tests_come_from_run_results(dbt, manifest_file):
     results = [{"unique_id": s, "status": s} for s in ("pass", "fail", "error", "skipped")]
     (manifest_file.parent / "run_results.json").write_text(json.dumps({"results": results}))
     assert [r["status"] for r in dbt.list_failed_tests()] == ["fail", "error"]
+
+
+def test_failed_tests_empty_without_run_results(dbt):
+    assert dbt.list_failed_tests() == []
